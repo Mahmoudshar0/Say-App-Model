@@ -1,17 +1,22 @@
 import os
+from datetime import datetime
 from fastapi import FastAPI, File, UploadFile
 import uvicorn
 from Speech_Recognition import process_audio
 from encoder import convert_to_wav
-from llm import STTRequest, process_stt, analyze_expenses , receipt
+from llm import STTRequest, process_stt, analyze_expenses, receipt
 from models import ExpensesAnalysisRequest
 from ocr import process_image
 
 app = FastAPI()
 
+
 @app.get("/")
 def home():
-    return {"message": "a new deployment server with the CI/CD Configuration"}
+    return {
+        "message": f"a new deployment server with the CI/CD Configuration - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
+    }
+
 
 @app.post("/audio")
 def upload_audio(voice_file: UploadFile = File(...)):
@@ -21,6 +26,7 @@ def upload_audio(voice_file: UploadFile = File(...)):
         os.unlink(wav_file)
     response = process_stt(STTRequest(stt_text=result))
     return response
+
 
 @app.post("/image")
 def upload_image(image_file: UploadFile = File(...)):
@@ -33,6 +39,7 @@ def upload_image(image_file: UploadFile = File(...)):
 @app.post("/analyze")
 def analyze(request: ExpensesAnalysisRequest):
     return analyze_expenses(request)
+
 
 if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000, reload=True)
